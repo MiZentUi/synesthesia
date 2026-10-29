@@ -1,0 +1,13 @@
+[Unit]
+Description=FluidSynth Daemon
+Documentation=man:fluidsynth(1)
+After=sound.target pipewire.service pulseaudio.service
+Wants=pipewire.service pulseaudio.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/synesthesia
+ExecStart=/usr/bin/fluidsynth -s -i -f fluidsynth.conf
+
+[Install]
+WantedBy=default.target
