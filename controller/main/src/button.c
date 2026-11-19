@@ -2,7 +2,6 @@
 
 #include "button_gpio.h"
 #include "driver/gpio.h"
-#include "esp_ble_midi.h"
 #include "esp_check.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
@@ -10,6 +9,7 @@
 #include "imu.h"
 #include "iot_button.h"
 #include "led.h"
+#include "midi.h"
 #include "sdkconfig.h"
 
 static const char *TAG = "BUTTON";
@@ -20,14 +20,14 @@ static void on_double_click(void *arg, void *data)
 {
     ESP_LOGI(TAG, "double click");
     led_blink(1, 1000);
-    esp_ble_midi_send_note_on(0, 30, 100, 100);
+    midi_note_on(0, 30, 100);
 }
 
 static void on_triple_click(void *arg, void *data)
 {
     ESP_LOGI(TAG, "triple");
     led_blink(2, 1000);
-    esp_ble_midi_send_note_on(0, 50, 100, 100);
+    midi_note_on(0, 50, 100);
 }
 
 static void on_quintuple_click(void *arg, void *data)
@@ -35,7 +35,7 @@ static void on_quintuple_click(void *arg, void *data)
     ESP_LOGI(TAG, "quintuple");
     led_blink(3, 1000);
     imu_calibrate();
-    esp_ble_midi_send_note_on(0, 70, 100, 100);
+    midi_note_on(0, 70, 100);
 }
 
 static void on_long_press_start(void *arg, void *data)
