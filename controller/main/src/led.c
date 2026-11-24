@@ -15,6 +15,7 @@ typedef enum
 {
     BLINK,
     BLINKING,
+    STEADY,
 } blink_cmd_type_t;
 
 typedef struct
@@ -23,6 +24,7 @@ typedef struct
     uint8_t count;
     uint16_t duration;
     uint8_t frequency;
+    bool enabled;
 } blink_cmd_t;
 
 static void blink_task(void *pvParameters)
@@ -33,8 +35,10 @@ static void blink_task(void *pvParameters)
     gpio_set_level(CONFIG_LED_GPIO, !active_level);
 
     blink_cmd_t cmd;
+    blink_cmd_t next_cmd;
 
     uint8_t blinking_freq = 0;
+    bool steady_on = false;
     TickType_t last_toggle_tick = xTaskGetTickCount();
     bool led_is_on = false;
 
@@ -45,6 +49,11 @@ static void blink_task(void *pvParameters)
             switch (cmd.type)
             {
                 case BLINK:
+                    if (steady_on)
+                    {
+                        break;
+                    }
+
                     ESP_LOGI(TAG, "blink %i times with %i duration", cmd.count,
                              cmd.duration);
                     gpio_set_level(CONFIG_LED_GPIO, !active_level);
@@ -54,6 +63,12 @@ static void blink_task(void *pvParameters)
                         vTaskDelay(pdMS_TO_TICKS(cmd.duration / cmd.count / 2));
                         gpio_set_level(CONFIG_LED_GPIO, !active_level);
                         vTaskDelay(pdMS_TO_TICKS(cmd.duration / cmd.count / 2));
+
+                        if (xQueuePeek(blink_queue, &next_cmd, 0) == pdTRUE &&
+                            next_cmd.type == STEADY)
+                        {
+                            break;
+                        }
                     }
                     break;
 
@@ -67,12 +82,22 @@ static void blink_task(void *pvParameters)
                     }
                     break;
 
+                case STEADY:
+                    ESP_LOGI(TAG, "steady %s", cmd.enabled ? "on" : "off");
+                    steady_on = cmd.enabled;
+                    break;
+
                 default:
                     break;
             }
         }
 
-        if (blinking_freq > 0)
+        if (steady_on)
+        {
+            led_is_on = true;
+            gpio_set_level(CONFIG_LED_GPIO, active_level);
+        }
+        else if (blinking_freq > 0)
         {
             TickType_t interval = pdMS_TO_TICKS(1000U / (2U * blinking_freq));
             if (interval == 0)
@@ -136,6 +161,21 @@ esp_err_t led_blinking(uint8_t frequency)
     blink_cmd_t cmd = {
         .type = BLINKING,
         .frequency = frequency,
+    };
+
+    if (xQueueSend(blink_queue, &cmd, pdMS_TO_TICKS(50)) != pdPASS)
+    {
+        return ESP_FAIL;
+    }
+
+    return ESP_OK;
+}
+
+esp_err_t led_steady(bool enabled)
+{
+    blink_cmd_t cmd = {
+        .type = STEADY,
+        .enabled = enabled,
     };
 
     if (xQueueSend(blink_queue, &cmd, pdMS_TO_TICKS(50)) != pdPASS)

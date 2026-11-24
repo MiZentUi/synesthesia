@@ -2,7 +2,6 @@
 #define LED_H
 
 #include "freertos/FreeRTOS.h"
-#include "freertos/queue.h"
 
 enum
 {
@@ -16,5 +15,6 @@ esp_err_t led_init();
 
 esp_err_t led_blink(uint8_t count, uint16_t duration);
 esp_err_t led_blinking(uint8_t frequency);
+esp_err_t led_steady(bool enabled);
 
 #endif  // LED_H

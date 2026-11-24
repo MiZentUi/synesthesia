@@ -6,6 +6,7 @@
 #include "esp_check.h"
 #include "esp_log.h"
 #include "led.h"
+#include "midi.h"
 #include "nvs_flash.h"
 #include "sdkconfig.h"
 
@@ -25,6 +26,7 @@ static void ble_connect_event_handler(void *handler_args, esp_event_base_t base,
             ESP_LOGI(TAG, "ESP_BLE_CONN_EVENT_CONNECTED");
             /* Reset notification and indication state on new connection */
             esp_ble_midi_set_notify_enabled(false);
+            midi_performance_abort();
             /* Ask for low-latency params via conn_mgr: 7.5 ms, latency 0,
              * timeout 4 s. The central has the final say and may refuse or
              * adjust. */
@@ -78,11 +80,14 @@ static void ble_connect_event_handler(void *handler_args, esp_event_base_t base,
                 {
                     /* Update MIDI notification and indication state */
                     esp_ble_midi_set_notify_enabled(true);
+                    /* Clear every channel before a new performance starts */
+                    midi_reset_output();
                 }
-            }
-            else
-            {
-                esp_ble_midi_set_notify_enabled(false);
+                else
+                {
+                    esp_ble_midi_set_notify_enabled(false);
+                    midi_performance_abort();
+                }
             }
 
             break;
@@ -91,6 +96,7 @@ static void ble_connect_event_handler(void *handler_args, esp_event_base_t base,
             ESP_LOGI(TAG, "ESP_BLE_CONN_EVENT_DISCONNECTED");
             /* Reset notification and indication state on disconnect */
             esp_ble_midi_set_notify_enabled(false);
+            midi_performance_abort();
             break;
         default:
             break;

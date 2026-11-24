@@ -2,13 +2,13 @@
 
 #include <math.h>
 
-#include "driver/i2c_master.h"
 #include "esp_check.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "led.h"
+#include "midi.h"
 #include "mpu6050.h"
 #include "sdkconfig.h"
 
@@ -16,17 +16,17 @@ static const char *TAG = "IMU";
 
 enum
 {
-    IMU_CALIBRATION_NOTIFY_VALUE = 0x01,
+    IMU_NOTIFY_CALIBRATE = 1U,
 
     IMU_CALIBRATION_SAMPLES = 300,
     IMU_CALIBRATION_DELAY_MS = 10,
     IMU_CALIBRATION_MIN_VALID_SAMPLES = 200,
 };
 
-#define IMU_CAL_MAX_GYRO_STDDEV_DPS 1.5f
-
-#define RAD_TO_DEG 57.2957795131f
-#define COMPLEMENTARY_FILTER_TAU 0.5f
+static const float IMU_CAL_MAX_GYRO_STDDEV_DPS = 1.5F;
+static const float RAD_TO_DEG = 57.2957795131F;
+static const float COMPLEMENTARY_FILTER_TAU = 0.5F;
+static const float IMU_ACCEL_TAU_S = 0.05F;
 
 static TaskHandle_t imu_task_handle;
 
@@ -36,14 +36,18 @@ typedef struct
     float gyro_bias_y_dps;
     float gyro_bias_z_dps;
 
-    float roll_zero_deg;
     float pitch_zero_deg;
+    float roll_zero_deg;
+
+    float accel_norm_zero_g;
 } imu_calibration_t;
 
-static imu_calibration_t calibration = {0};
+static imu_calibration_t calibration = {.accel_norm_zero_g = 1.0f};
 
-static float roll_filtered_deg;
 static float pitch_filtered_deg;
+static float roll_filtered_deg;
+
+static float accel_avg_g;
 
 static esp_err_t calibrate(mpu6050_dev_t *p_dev)
 {
@@ -150,9 +154,9 @@ static esp_err_t calibrate(mpu6050_dev_t *p_dev)
     const float avg_accel_z = accel_z_sum * inv_count;
 
     // neutral orientation from gravity
-    const float roll_zero = atan2f(avg_accel_y, avg_accel_z) * RAD_TO_DEG;
+    const float pitch_zero = atan2f(avg_accel_y, avg_accel_z) * RAD_TO_DEG;
 
-    const float pitch_zero =
+    const float roll_zero =
         atan2f(-avg_accel_x,
                sqrtf(avg_accel_y * avg_accel_y + avg_accel_z * avg_accel_z)) *
         RAD_TO_DEG;
@@ -161,18 +165,22 @@ static esp_err_t calibrate(mpu6050_dev_t *p_dev)
     calibration.gyro_bias_y_dps = gyro_bias_y;
     calibration.gyro_bias_z_dps = gyro_bias_z;
 
-    calibration.roll_zero_deg = roll_zero;
     calibration.pitch_zero_deg = pitch_zero;
+    calibration.roll_zero_deg = roll_zero;
+
+    calibration.accel_norm_zero_g =
+        sqrtf(avg_accel_x * avg_accel_x + avg_accel_y * avg_accel_y +
+              avg_accel_z * avg_accel_z);
 
     // initialize the complementary filter at the neutral position
-    roll_filtered_deg = roll_zero;
     pitch_filtered_deg = pitch_zero;
+    roll_filtered_deg = roll_zero;
 
     ESP_LOGI(TAG, "gyro bias: x=%.3f y=%.3f z=%.3f deg/s", gyro_bias_x,
              gyro_bias_y, gyro_bias_z);
 
-    ESP_LOGI(TAG, "neutral orientation: roll=%.2f pitch=%.2f", roll_zero,
-             pitch_zero);
+    ESP_LOGI(TAG, "neutral orientation: pitch=%.2f roll=%.2f", pitch_zero,
+             roll_zero);
 
     ESP_LOGI(TAG, "calibration complete");
 
@@ -184,7 +192,9 @@ static void ensure_connection(mpu6050_dev_t *p_dev)
     for (;;)
     {
         if (i2c_dev_probe(&p_dev->i2c_dev, I2C_DEV_WRITE) == ESP_OK &&
-            mpu6050_init(p_dev) == ESP_OK)
+            mpu6050_init(p_dev) == ESP_OK &&
+            mpu6050_set_full_scale_gyro_range(p_dev, MPU6050_GYRO_RANGE_500) ==
+                ESP_OK)
         {
             led_blinking(STOP_BLINKING);
             return;
@@ -213,16 +223,18 @@ static float normalize_angle_deg(float angle)
 static void update_filter(const mpu6050_acceleration_t *accel,
                           const mpu6050_rotation_t *gyro, float dt)
 {
-    if (dt <= 0.0F)
-    {
-        return;
-    }
+    const float pitch_acc = atan2f(accel->y, accel->z) * RAD_TO_DEG;
 
-    const float roll_acc = atan2f(accel->y, accel->z) * RAD_TO_DEG;
-
-    const float pitch_acc =
+    const float roll_acc =
         atan2f(-accel->x, sqrtf(accel->y * accel->y + accel->z * accel->z)) *
         RAD_TO_DEG;
+
+    if (dt <= 0.0F)
+    {
+        pitch_filtered_deg = pitch_acc;
+        roll_filtered_deg = roll_acc;
+        return;
+    }
 
     const float gyro_x = gyro->x - calibration.gyro_bias_x_dps;
 
@@ -233,22 +245,42 @@ static void update_filter(const mpu6050_acceleration_t *accel,
         COMPLEMENTARY_FILTER_TAU / (COMPLEMENTARY_FILTER_TAU + dt);
 
     // predict orientation using the gyroscope
-    const float roll_pred =
-        normalize_angle_deg(roll_filtered_deg + gyro_x * dt);
-
     const float pitch_pred =
-        normalize_angle_deg(pitch_filtered_deg + gyro_y * dt);
+        normalize_angle_deg(pitch_filtered_deg + gyro_x * dt);
 
-    // сorrect using the accelerometer
-    const float roll_error = normalize_angle_deg(roll_acc - roll_pred);
+    const float roll_pred =
+        normalize_angle_deg(roll_filtered_deg + gyro_y * dt);
 
+    // correct using the accelerometer
     const float pitch_error = normalize_angle_deg(pitch_acc - pitch_pred);
 
-    roll_filtered_deg =
-        normalize_angle_deg(roll_pred + (1.0F - alpha) * roll_error);
+    const float roll_error = normalize_angle_deg(roll_acc - roll_pred);
 
     pitch_filtered_deg =
         normalize_angle_deg(pitch_pred + (1.0F - alpha) * pitch_error);
+
+    roll_filtered_deg =
+        normalize_angle_deg(roll_pred + (1.0F - alpha) * roll_error);
+}
+
+static float dynamic_accel_g(const mpu6050_acceleration_t *accel)
+{
+    const float pitch_rad = pitch_filtered_deg / RAD_TO_DEG;
+    const float roll_rad = roll_filtered_deg / RAD_TO_DEG;
+
+    const float gravity_x = -sinf(roll_rad) * calibration.accel_norm_zero_g;
+
+    const float gravity_y =
+        sinf(pitch_rad) * cosf(roll_rad) * calibration.accel_norm_zero_g;
+
+    const float gravity_z =
+        cosf(pitch_rad) * cosf(roll_rad) * calibration.accel_norm_zero_g;
+
+    const float dx = accel->x - gravity_x;
+    const float dy = accel->y - gravity_y;
+    const float dz = accel->z - gravity_z;
+
+    return sqrtf(dx * dx + dy * dy + dz * dz);
 }
 
 void imu_task(void *pvParameters)
@@ -271,15 +303,15 @@ void imu_task(void *pvParameters)
 
     for (;;)
     {
-        mpu6050_acceleration_t accel_low = {0};
-        mpu6050_rotation_t rotation_low = {0};
-        // mpu6050_acceleration_t accel_high = {0};
-        // mpu6050_rotation_t rotation_high = {0};
+        mpu6050_acceleration_t accel = {0};
+        mpu6050_rotation_t rotation = {0};
 
         if (xTaskNotifyWait(0, ULONG_MAX, &notify_value, 0) == pdPASS)
         {
-            if (notify_value & (unsigned)IMU_CALIBRATION_NOTIFY_VALUE)
+            if (notify_value & IMU_NOTIFY_CALIBRATE)
             {
+                midi_performance_abort();
+
                 esp_err_t ret = calibrate(&dev_low);
 
                 if (ret != ESP_OK)
@@ -294,12 +326,16 @@ void imu_task(void *pvParameters)
                 }
 
                 prev_measurement_time_us = 0;
+                accel_avg_g = 0.0F;
             }
         }
 
-        esp_err_t ret = mpu6050_get_motion(&dev_low, &accel_low, &rotation_low);
+        esp_err_t ret = mpu6050_get_motion(&dev_low, &accel, &rotation);
         if (ret != ESP_OK)
         {
+            midi_performance_abort();
+            prev_measurement_time_us = 0;
+            accel_avg_g = 0.0F;
             vTaskDelay(pdMS_TO_TICKS(250));
             ensure_connection(&dev_low);
             continue;
@@ -317,27 +353,27 @@ void imu_task(void *pvParameters)
 
         prev_measurement_time_us = current_time_us;
 
-        update_filter(&accel_low, &rotation_low, dt);
+        update_filter(&accel, &rotation, dt);
 
-        const float relative_roll =
-            normalize_angle_deg(roll_filtered_deg - calibration.roll_zero_deg);
+        const float dynamic_accel = dynamic_accel_g(&accel);
+
+        if (dt > 0.0F)
+        {
+            accel_avg_g +=
+                (dynamic_accel - accel_avg_g) * dt / (IMU_ACCEL_TAU_S + dt);
+        }
+        else
+        {
+            accel_avg_g = dynamic_accel;
+        }
 
         const float relative_pitch = normalize_angle_deg(
             pitch_filtered_deg - calibration.pitch_zero_deg);
 
-        ESP_LOGI(TAG, "relative angles: roll=%.2f pitch=%.2f", relative_roll,
-                 relative_pitch);
+        const float relative_roll =
+            normalize_angle_deg(roll_filtered_deg - calibration.roll_zero_deg);
 
-        // ESP_ERROR_CHECK(
-        //     mpu6050_get_motion(&dev_high, &accel_high, &rotation_high));
-
-        // ESP_LOGI(TAG, "Accel range2 : %d", dev_high.ranges.accel);
-        // ESP_LOGI(TAG, "Gyro range 2:  %d", dev_high.ranges.gyro);
-        // ESP_LOGI(TAG, "Acceleration 2: x=%.4f   y=%.4f   z=%.4f",
-        // accel_high.x,
-        //          accel_high.y, accel_high.z);
-        // ESP_LOGI(TAG, "Rotation 2:     x=%.4f   y=%.4f   z=%.4f",
-        //          rotation_high.x, rotation_high.y, rotation_high.z);
+        midi_performance_update(relative_pitch, relative_roll, accel_avg_g, dt);
 
         vTaskDelay(pdMS_TO_TICKS(10));
     }
@@ -349,7 +385,7 @@ esp_err_t imu_init()
 
     ESP_RETURN_ON_ERROR(i2cdev_init(), TAG, "i2cdev_init()");
 
-    if (xTaskCreate(imu_task, "IMU_Task", 2048, NULL, 5, &imu_task_handle) !=
+    if (xTaskCreate(imu_task, "IMU_Task", 4096, NULL, 5, &imu_task_handle) !=
         pdPASS)
     {
         return ESP_FAIL;
@@ -360,10 +396,16 @@ esp_err_t imu_init()
 esp_err_t imu_calibrate()
 {
     ESP_LOGI(TAG, "sending of imu calibrate notification");
-    if (xTaskNotify(imu_task_handle, IMU_CALIBRATION_NOTIFY_VALUE,
-                    eSetValueWithOverwrite) != pdPASS)
+
+    if (imu_task_handle == NULL)
+    {
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    if (xTaskNotify(imu_task_handle, IMU_NOTIFY_CALIBRATE, eSetBits) != pdPASS)
     {
         return ESP_FAIL;
     }
+
     return ESP_OK;
 }

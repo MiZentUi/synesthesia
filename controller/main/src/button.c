@@ -5,7 +5,6 @@
 #include "esp_check.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
-#include "freertos/queue.h"
 #include "imu.h"
 #include "iot_button.h"
 #include "led.h"
@@ -14,20 +13,25 @@
 
 static const char *TAG = "BUTTON";
 
-static bool midi_active = false;
-
 static void on_double_click(void *arg, void *data)
 {
     ESP_LOGI(TAG, "double click");
     led_blink(1, 1000);
-    midi_note_on(0, 30, 100);
+    midi_next_channel();
 }
 
 static void on_triple_click(void *arg, void *data)
 {
     ESP_LOGI(TAG, "triple");
     led_blink(2, 1000);
-    midi_note_on(0, 50, 100);
+    midi_prev_channel();
+}
+
+static void on_quadruple_click(void *arg, void *data)
+{
+    ESP_LOGI(TAG, "quadruple");
+    led_blink(4, 1200);
+    midi_toggle_accompaniment();
 }
 
 static void on_quintuple_click(void *arg, void *data)
@@ -35,24 +39,20 @@ static void on_quintuple_click(void *arg, void *data)
     ESP_LOGI(TAG, "quintuple");
     led_blink(3, 1000);
     imu_calibrate();
-    midi_note_on(0, 70, 100);
 }
 
 static void on_long_press_start(void *arg, void *data)
 {
     ESP_LOGI(TAG, "long press start");
-    midi_active = true;
-    ESP_LOGI(TAG, "midi on");
+    led_steady(true);
+    midi_performance_start();
 }
 
 static void on_long_press_up(void *arg, void *data)
 {
     ESP_LOGI(TAG, "long press end");
-    if (midi_active)
-    {
-        midi_active = false;
-        ESP_LOGI(TAG, "midi off");
-    }
+    led_steady(false);
+    midi_performance_stop();
 }
 
 esp_err_t button_init()
@@ -68,8 +68,8 @@ esp_err_t button_init()
     };
 
     const button_config_t btn_cfg = {
-        .long_press_time = 400,
-        .short_press_time = 300,
+        .long_press_time = 250,
+        .short_press_time = 200,
     };
 
     ESP_RETURN_ON_ERROR(
@@ -102,6 +102,13 @@ esp_err_t button_init()
     ESP_RETURN_ON_ERROR(
         iot_button_register_cb(btn, BUTTON_MULTIPLE_CLICK, &args,
                                on_triple_click, NULL),
+        TAG, "iot_button_register_cb(BUTTON_MULTIPLE_CLICK) clicks=%i",
+        args.multiple_clicks.clicks);
+
+    args.multiple_clicks.clicks = 4;
+    ESP_RETURN_ON_ERROR(
+        iot_button_register_cb(btn, BUTTON_MULTIPLE_CLICK, &args,
+                               on_quadruple_click, NULL),
         TAG, "iot_button_register_cb(BUTTON_MULTIPLE_CLICK) clicks=%i",
         args.multiple_clicks.clicks);
 
