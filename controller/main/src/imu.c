@@ -2,11 +2,13 @@
 
 #include <math.h>
 
+#include "driver/i2c_master.h"
 #include "esp_check.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "i2cdev.h"
 #include "led.h"
 #include "midi.h"
 #include "mpu6050.h"
@@ -18,9 +20,18 @@ enum
 {
     IMU_NOTIFY_CALIBRATE = 1U,
 
+    IMU_COUNT = 2,
+
     IMU_CALIBRATION_SAMPLES = 300,
     IMU_CALIBRATION_DELAY_MS = 10,
     IMU_CALIBRATION_MIN_VALID_SAMPLES = 200,
+
+    IMU_RECONNECT_INTERVAL_MS = 250,
+    IMU_LOOP_DELAY_MS = 10,
+
+    IMU_READ_FAILURES_BEFORE_DISCONNECT = 3,
+
+    IMU_I2C_SPEED_HZ = 100000,
 };
 
 static const float IMU_CAL_MAX_GYRO_STDDEV_DPS = 1.5F;
@@ -42,14 +53,165 @@ typedef struct
     float accel_norm_zero_g;
 } imu_calibration_t;
 
-static imu_calibration_t calibration = {.accel_norm_zero_g = 1.0f};
+typedef struct
+{
+    mpu6050_dev_t dev;
+    bool connected;
+    uint8_t failures;
+} imu_device_t;
+
+static imu_calibration_t calibration = {.accel_norm_zero_g = 1.0F};
 
 static float pitch_filtered_deg;
 static float roll_filtered_deg;
 
 static float accel_avg_g;
 
-static esp_err_t calibrate(mpu6050_dev_t *p_dev)
+static int count_connected(const imu_device_t imus[])
+{
+    int count = 0;
+
+    for (int i = 0; i < IMU_COUNT; i++)
+    {
+        if (imus[i].connected)
+        {
+            count++;
+        }
+    }
+
+    return count;
+}
+
+static void recover_i2c_bus()
+{
+    void *handle = NULL;
+
+    if (i2cdev_get_shared_handle(I2C_NUM_0, &handle) == ESP_OK &&
+        handle != NULL)
+    {
+        i2c_master_bus_reset((i2c_master_bus_handle_t)handle);
+    }
+}
+
+static bool connect_device(imu_device_t *imu)
+{
+    uint8_t device_id = 0;
+
+    if (mpu6050_get_device_id(&imu->dev, &device_id) != ESP_OK ||
+        mpu6050_init(&imu->dev) != ESP_OK ||
+        mpu6050_set_full_scale_gyro_range(&imu->dev, MPU6050_GYRO_RANGE_500) !=
+            ESP_OK)
+    {
+        recover_i2c_bus();
+        return false;
+    }
+
+    imu->failures = 0;
+    return true;
+}
+
+static void connect_missing(imu_device_t imus[])
+{
+    for (int i = 0; i < IMU_COUNT; i++)
+    {
+        if (!imus[i].connected)
+        {
+            imus[i].connected = connect_device(&imus[i]);
+        }
+    }
+}
+
+static int read_motion(imu_device_t imus[], mpu6050_acceleration_t *accel,
+                       mpu6050_rotation_t *rotation)
+{
+    float accel_x = 0.0F;
+    float accel_y = 0.0F;
+    float accel_z = 0.0F;
+
+    float gyro_x = 0.0F;
+    float gyro_y = 0.0F;
+    float gyro_z = 0.0F;
+
+    int count = 0;
+
+    for (int i = 0; i < IMU_COUNT; i++)
+    {
+        if (!imus[i].connected)
+        {
+            continue;
+        }
+
+        mpu6050_acceleration_t current_accel = {0};
+        mpu6050_rotation_t current_rotation = {0};
+
+        if (mpu6050_get_motion(&imus[i].dev, &current_accel,
+                               &current_rotation) != ESP_OK)
+        {
+            recover_i2c_bus();
+
+            if (++imus[i].failures >= IMU_READ_FAILURES_BEFORE_DISCONNECT)
+            {
+                imus[i].connected = false;
+            }
+
+            continue;
+        }
+
+        imus[i].failures = 0;
+
+        accel_x += current_accel.x;
+        accel_y += current_accel.y;
+        accel_z += current_accel.z;
+
+        gyro_x += current_rotation.x;
+        gyro_y += current_rotation.y;
+        gyro_z += current_rotation.z;
+
+        count++;
+    }
+
+    if (count == 0)
+    {
+        return 0;
+    }
+
+    const float inv_count = 1.0F / (float)count;
+
+    accel->x = accel_x * inv_count;
+    accel->y = accel_y * inv_count;
+    accel->z = accel_z * inv_count;
+
+    rotation->x = gyro_x * inv_count;
+    rotation->y = gyro_y * inv_count;
+    rotation->z = gyro_z * inv_count;
+
+    return count;
+}
+
+static void update_connection_led(int connected, int *last_connected)
+{
+    if (connected == *last_connected)
+    {
+        return;
+    }
+
+    *last_connected = connected;
+
+    if (connected == 0)
+    {
+        led_blinking(FAST_BLINKING);
+    }
+    else if (connected < IMU_COUNT)
+    {
+        led_blinking(SLOW_BLINKING);
+    }
+    else
+    {
+        led_blinking(STOP_BLINKING);
+    }
+}
+
+static esp_err_t calibrate(imu_device_t imus[])
 {
     ESP_LOGI(TAG, "starting IMU calibration");
 
@@ -75,9 +237,7 @@ static esp_err_t calibrate(mpu6050_dev_t *p_dev)
         mpu6050_acceleration_t accel = {0};
         mpu6050_rotation_t gyro = {0};
 
-        esp_err_t ret = mpu6050_get_motion(p_dev, &accel, &gyro);
-
-        if (ret == ESP_OK)
+        if (read_motion(imus, &accel, &gyro) > 0)
         {
             accel_x_sum += accel.x;
             accel_y_sum += accel.y;
@@ -187,24 +347,6 @@ static esp_err_t calibrate(mpu6050_dev_t *p_dev)
     return ESP_OK;
 }
 
-static void ensure_connection(mpu6050_dev_t *p_dev)
-{
-    for (;;)
-    {
-        if (i2c_dev_probe(&p_dev->i2c_dev, I2C_DEV_WRITE) == ESP_OK &&
-            mpu6050_init(p_dev) == ESP_OK &&
-            mpu6050_set_full_scale_gyro_range(p_dev, MPU6050_GYRO_RANGE_500) ==
-                ESP_OK)
-        {
-            led_blinking(STOP_BLINKING);
-            return;
-        }
-
-        led_blinking(FAST_BLINKING);
-        vTaskDelay(pdMS_TO_TICKS(250));
-    }
-}
-
 static float normalize_angle_deg(float angle)
 {
     while (angle > 180.0F)
@@ -285,26 +427,58 @@ static float dynamic_accel_g(const mpu6050_acceleration_t *accel)
 
 void imu_task(void *pvParameters)
 {
+    static const uint8_t addresses[IMU_COUNT] = {
+        MPU6050_I2C_ADDRESS_LOW,
+        MPU6050_I2C_ADDRESS_HIGH,
+    };
+
+    imu_device_t imus[IMU_COUNT] = {0};
+
+    for (int i = 0; i < IMU_COUNT; i++)
+    {
+        ESP_ERROR_CHECK(mpu6050_init_desc(&imus[i].dev, addresses[i], I2C_NUM_0,
+                                          CONFIG_MPU6050_SDA_GPIO,
+                                          CONFIG_MPU6050_SCL_GPIO));
+
+        imus[i].dev.i2c_dev.cfg.master.clk_speed = IMU_I2C_SPEED_HZ;
+    }
+
     static int64_t prev_measurement_time_us = 0;
 
-    mpu6050_dev_t dev_low = {0};
-    mpu6050_dev_t dev_high = {0};
-
-    ESP_ERROR_CHECK(mpu6050_init_desc(&dev_low, MPU6050_I2C_ADDRESS_LOW,
-                                      I2C_NUM_0, CONFIG_MPU6050_SDA_GPIO,
-                                      CONFIG_MPU6050_SCL_GPIO));
-    ESP_ERROR_CHECK(mpu6050_init_desc(&dev_high, MPU6050_I2C_ADDRESS_HIGH,
-                                      I2C_NUM_0, CONFIG_MPU6050_SDA_GPIO,
-                                      CONFIG_MPU6050_SCL_GPIO));
-
-    ensure_connection(&dev_low);
-
+    int64_t last_connect_attempt_us = 0;
+    int last_connected = -1;
     uint32_t notify_value = 0;
 
     for (;;)
     {
-        mpu6050_acceleration_t accel = {0};
-        mpu6050_rotation_t rotation = {0};
+        const int64_t now_us = esp_timer_get_time();
+
+        if (now_us - last_connect_attempt_us >=
+            (int64_t)IMU_RECONNECT_INTERVAL_MS * 1000)
+        {
+            last_connect_attempt_us = now_us;
+            connect_missing(imus);
+        }
+
+        const int connected = count_connected(imus);
+
+        if (connected != last_connected)
+        {
+            if (connected == 0)
+            {
+                midi_performance_abort();
+                prev_measurement_time_us = 0;
+                accel_avg_g = 0.0F;
+            }
+
+            update_connection_led(connected, &last_connected);
+        }
+
+        if (connected == 0)
+        {
+            vTaskDelay(pdMS_TO_TICKS(IMU_RECONNECT_INTERVAL_MS));
+            continue;
+        }
 
         if (xTaskNotifyWait(0, ULONG_MAX, &notify_value, 0) == pdPASS)
         {
@@ -312,7 +486,7 @@ void imu_task(void *pvParameters)
             {
                 midi_performance_abort();
 
-                esp_err_t ret = calibrate(&dev_low);
+                esp_err_t ret = calibrate(imus);
 
                 if (ret != ESP_OK)
                 {
@@ -330,14 +504,12 @@ void imu_task(void *pvParameters)
             }
         }
 
-        esp_err_t ret = mpu6050_get_motion(&dev_low, &accel, &rotation);
-        if (ret != ESP_OK)
+        mpu6050_acceleration_t accel = {0};
+        mpu6050_rotation_t rotation = {0};
+
+        if (read_motion(imus, &accel, &rotation) == 0)
         {
-            midi_performance_abort();
-            prev_measurement_time_us = 0;
-            accel_avg_g = 0.0F;
-            vTaskDelay(pdMS_TO_TICKS(250));
-            ensure_connection(&dev_low);
+            vTaskDelay(pdMS_TO_TICKS(IMU_RECONNECT_INTERVAL_MS));
             continue;
         }
 
@@ -375,7 +547,7 @@ void imu_task(void *pvParameters)
 
         midi_performance_update(relative_pitch, relative_roll, accel_avg_g, dt);
 
-        vTaskDelay(pdMS_TO_TICKS(10));
+        vTaskDelay(pdMS_TO_TICKS(IMU_LOOP_DELAY_MS));
     }
 }
 
