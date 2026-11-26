@@ -1,0 +1,120 @@
+<mxfile host="65bd71144e">
+    <diagram id="m3OsBVBOihpkiBFt7Y9S" name="Page-1">
+        <mxGraphModel dx="1740" dy="1617" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-6" edge="1" parent="1" source="uVCmAz590GF-OsVx3k6q-3" style="edgeStyle=none;html=1;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="uVCmAz590GF-OsVx3k6q-1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-7" connectable="0" parent="uVCmAz590GF-OsVx3k6q-6" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="I2C" vertex="1">
+                    <mxGeometry relative="1" x="0.0866" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Raspberry Pi Zero 1.3" vertex="1">
+                    <mxGeometry height="80" width="200" x="80" y="-920" as="geometry"/>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-17" edge="1" parent="1" source="uVCmAz590GF-OsVx3k6q-8" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;rounded=0;curved=0;" target="uVCmAz590GF-OsVx3k6q-10">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="440" y="-860"/>
+                            <mxPoint x="440" y="-760"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="MPU6050" vertex="1">
+                    <mxGeometry height="80" width="60" x="460" y="-900" as="geometry"/>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-15" edge="1" parent="1" source="uVCmAz590GF-OsVx3k6q-9" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="uVCmAz590GF-OsVx3k6q-10">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-16" connectable="0" parent="uVCmAz590GF-OsVx3k6q-15" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="I2C" vertex="1">
+                    <mxGeometry relative="1" x="-0.2136" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="MPU6050" vertex="1">
+                    <mxGeometry height="80" width="60" x="460" y="-800" as="geometry"/>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-26" edge="1" parent="1" source="uVCmAz590GF-OsVx3k6q-10" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;startArrow=classic;startFill=1;dashed=1;">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="280" y="-760.0924855491329" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-28" connectable="0" parent="uVCmAz590GF-OsVx3k6q-26" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="BLE" vertex="1">
+                    <mxGeometry relative="1" x="0.0011" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="ESP32C3" vertex="1">
+                    <mxGeometry height="80" width="60" x="360" y="-800" as="geometry"/>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-20" edge="1" parent="1" source="uVCmAz590GF-OsVx3k6q-12" style="edgeStyle=none;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" target="uVCmAz590GF-OsVx3k6q-3">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-21" connectable="0" parent="uVCmAz590GF-OsVx3k6q-20" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="USB" vertex="1">
+                    <mxGeometry relative="1" x="-0.1148" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="USB Hub" vertex="1">
+                    <mxGeometry height="80" width="100" x="80" y="-800" as="geometry"/>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-22" edge="1" parent="1" source="uVCmAz590GF-OsVx3k6q-13" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="uVCmAz590GF-OsVx3k6q-12">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-23" connectable="0" parent="uVCmAz590GF-OsVx3k6q-22" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="USB" vertex="1">
+                    <mxGeometry relative="1" x="-0.0797" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fontColor=#000000;" value="Bluetooth Adapter" vertex="1">
+                    <mxGeometry height="60" width="60" x="220" y="-790" as="geometry"/>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-19" edge="1" parent="1" source="uVCmAz590GF-OsVx3k6q-14" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="uVCmAz590GF-OsVx3k6q-10">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="-P340_368b9bG5aAz0dU-1" connectable="0" parent="uVCmAz590GF-OsVx3k6q-19" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="GPIO" vertex="1">
+                    <mxGeometry relative="1" x="-0.0931" y="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-24" parent="1" style="swimlane;whiteSpace=wrap;html=1;" value="Syntesizer" vertex="1">
+                    <mxGeometry height="370" width="220" x="70" y="-1080" as="geometry"/>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-2" parent="uVCmAz590GF-OsVx3k6q-24" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;aspect=fixed;" value="Speaker" vertex="1">
+                    <mxGeometry height="80" width="80" x="120" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-1" parent="uVCmAz590GF-OsVx3k6q-24" style="rounded=0;whiteSpace=wrap;html=1;" value="MAX98357A" vertex="1">
+                    <mxGeometry height="80" width="80" x="20" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-4" edge="1" parent="uVCmAz590GF-OsVx3k6q-24" source="uVCmAz590GF-OsVx3k6q-1" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uVCmAz590GF-OsVx3k6q-2">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-25" parent="1" style="swimlane;whiteSpace=wrap;html=1;" value="Controller" vertex="1">
+                    <mxGeometry height="220" width="180" x="350" y="-930" as="geometry"/>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-14" parent="uVCmAz590GF-OsVx3k6q-25" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fontColor=#000000;" value="Button" vertex="1">
+                    <mxGeometry height="60" width="60" x="10" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-30" edge="1" parent="1" source="uVCmAz590GF-OsVx3k6q-29" style="edgeStyle=none;html=1;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;rounded=0;curved=0;" target="uVCmAz590GF-OsVx3k6q-12">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="190" y="-700"/>
+                            <mxPoint x="130" y="-700"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-31" connectable="0" parent="uVCmAz590GF-OsVx3k6q-30" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="USB" vertex="1">
+                    <mxGeometry relative="1" x="0.0348" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="uVCmAz590GF-OsVx3k6q-29" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="MIDI Keyboard" vertex="1">
+                    <mxGeometry height="80" width="440" x="80" y="-680" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

@@ -1,0 +1,154 @@
+<mxfile host="65bd71144e">
+    <diagram id="deployment-synesthesia" name="Deployment">
+        <mxGraphModel dx="580" dy="172" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;" value="Диаграмма развертывания программно-аппаратной системы" vertex="1">
+                    <mxGeometry height="40" width="800" x="25" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="esp32" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;size=10;" value="&lt;b&gt;ESP32-C3&lt;/b&gt;&amp;nbsp;&lt;div&gt;носимый контроллер&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="360" width="520" x="150" y="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="freertos" parent="esp32" style="swimlane;whiteSpace=wrap;html=1;startSize=26;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;fontStyle=1;rounded=0;" value="FreeRTOS + ESP-IDF" vertex="1">
+                    <mxGeometry height="285" width="490" x="15" y="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="fw_main" parent="freertos" style="shape=component;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;align=center;verticalAlign=middle;" value="&lt;b&gt;main.c&lt;/b&gt;&lt;br&gt;точка входа, инициализация" vertex="1">
+                    <mxGeometry height="62" width="230" x="10" y="38" as="geometry"/>
+                </mxCell>
+                <mxCell id="fw_imu" parent="freertos" style="shape=component;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;align=center;verticalAlign=middle;" value="&lt;b&gt;imu.c&lt;/b&gt;&lt;br&gt;I2C, калибровка, фильтрация" vertex="1">
+                    <mxGeometry height="62" width="230" x="250" y="38" as="geometry"/>
+                </mxCell>
+                <mxCell id="fw_button" parent="freertos" style="shape=component;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;align=center;verticalAlign=middle;" value="&lt;b&gt;button.c&lt;/b&gt;&lt;br&gt;обработка кнопки" vertex="1">
+                    <mxGeometry height="62" width="230" x="10" y="105" as="geometry"/>
+                </mxCell>
+                <mxCell id="fw_led" parent="freertos" style="shape=component;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;align=center;verticalAlign=middle;" value="&lt;b&gt;led.c&lt;/b&gt;&lt;br&gt;индикация состояния" vertex="1">
+                    <mxGeometry height="62" width="230" x="250" y="105" as="geometry"/>
+                </mxCell>
+                <mxCell id="fw_ble" parent="freertos" style="shape=component;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;align=center;verticalAlign=middle;" value="&lt;b&gt;ble_midi.c&lt;/b&gt;&lt;br&gt;BLE-MIDI, соединения" vertex="1">
+                    <mxGeometry height="62" width="230" x="10" y="172" as="geometry"/>
+                </mxCell>
+                <mxCell id="fw_midi" parent="freertos" style="shape=component;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;align=center;verticalAlign=middle;" value="&lt;b&gt;midi.c&lt;/b&gt;&lt;br&gt;формирование сообщений" vertex="1">
+                    <mxGeometry height="62" width="230" x="250" y="172" as="geometry"/>
+                </mxCell>
+                <mxCell id="mpu1" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;align=center;verticalAlign=middle;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;size=10;" value="&lt;b&gt;MPU6050 №1&lt;/b&gt;&lt;br&gt;I2C 0x68" vertex="1">
+                    <mxGeometry height="70" width="130" x="695" y="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="mpu2" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;align=center;verticalAlign=middle;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;size=10;" value="&lt;b&gt;MPU6050 №2&lt;/b&gt;&lt;br&gt;I2C 0x69" vertex="1">
+                    <mxGeometry height="70" width="130" x="695" y="190" as="geometry"/>
+                </mxCell>
+                <mxCell id="btn" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;align=center;verticalAlign=middle;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;size=10;" value="&lt;b&gt;Кнопка&lt;/b&gt;&lt;br&gt;GPIO" vertex="1">
+                    <mxGeometry height="70" width="130" x="695" y="280" as="geometry"/>
+                </mxCell>
+                <mxCell id="led" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;align=center;verticalAlign=middle;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;size=10;" value="&lt;b&gt;Светодиод&lt;/b&gt;&lt;br&gt;GPIO" vertex="1">
+                    <mxGeometry height="70" width="130" x="695" y="370" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;size=10;" value="&lt;b&gt;Raspberry Pi Zero 1.3&lt;/b&gt;&lt;br&gt;центральный узел / синтезатор" vertex="1">
+                    <mxGeometry height="380" width="520" x="152.5" y="490" as="geometry"/>
+                </mxCell>
+                <mxCell id="rpios" parent="pi" style="swimlane;whiteSpace=wrap;html=1;startSize=26;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;fontStyle=1;rounded=0;" value="Raspberry Pi OS (Debian)" vertex="1">
+                    <mxGeometry height="305" width="490" x="15" y="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="bluez" parent="rpios" style="shape=component;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;align=center;verticalAlign=middle;" value="&lt;b&gt;BlueZ&lt;/b&gt;&lt;br&gt;bluetoothd, BLE" vertex="1">
+                    <mxGeometry height="75" width="220" x="22.5" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="alsa" parent="rpios" style="shape=component;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;align=center;verticalAlign=middle;" value="&lt;b&gt;ALSA&lt;/b&gt;&lt;br&gt;MIDI seq, I2S" vertex="1">
+                    <mxGeometry height="75" width="220" x="250" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="systemd" parent="rpios" style="swimlane;whiteSpace=wrap;html=1;startSize=24;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;fontStyle=1;rounded=0;" value="systemd" vertex="1">
+                    <mxGeometry height="165" width="470" x="10" y="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="svc" parent="systemd" style="shape=component;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;align=center;verticalAlign=middle;" value="&lt;b&gt;synesthesia.service&lt;/b&gt;&lt;br&gt;/opt/synesthesia" vertex="1">
+                    <mxGeometry height="70" width="220" x="10" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="fluid" parent="systemd" style="shape=component;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;align=center;verticalAlign=middle;" value="&lt;b&gt;FluidSynth&lt;/b&gt;&lt;br&gt;fluidsynth.conf" vertex="1">
+                    <mxGeometry height="70" width="220" x="240" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="bt" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;align=center;verticalAlign=middle;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;size=10;" value="Bluetooth&lt;br&gt;адаптер" vertex="1">
+                    <mxGeometry height="70" width="115" x="25" y="800" as="geometry"/>
+                </mxCell>
+                <mxCell id="hub" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;align=center;verticalAlign=middle;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;size=10;" value="&lt;b&gt;USB-хаб&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="70" width="130" x="60" y="926" as="geometry"/>
+                </mxCell>
+                <mxCell id="keyboard" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;align=center;verticalAlign=middle;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;size=10;" value="&lt;b&gt;MIDI-клавиатура&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="70" width="220" x="230" y="926" as="geometry"/>
+                </mxCell>
+                <mxCell id="maxamp" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;align=center;verticalAlign=middle;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;size=10;" value="&lt;b&gt;MAX98357A&lt;/b&gt;&lt;br&gt;усилитель" vertex="1">
+                    <mxGeometry height="70" width="150" x="490" y="926" as="geometry"/>
+                </mxCell>
+                <mxCell id="speaker" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;align=center;verticalAlign=middle;" value="&lt;b&gt;Динамик&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="106" width="110" x="700" y="908" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_mpu1" edge="1" parent="1" source="esp32" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;exitX=1;exitY=0.125;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=9;" target="mpu1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l_mpu1" connectable="0" parent="e_mpu1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=9;labelBackgroundColor=#ffffff;" value="I2C" vertex="1">
+                    <mxGeometry relative="1" x="-0.15" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_mpu2" edge="1" parent="1" source="esp32" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;exitX=1;exitY=0.375;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=9;" target="mpu2">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l_mpu2" connectable="0" parent="e_mpu2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=9;labelBackgroundColor=#ffffff;" value="I2C" vertex="1">
+                    <mxGeometry relative="1" x="-0.15" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_btn" edge="1" parent="1" source="esp32" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;exitX=1;exitY=0.625;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=9;" target="btn">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_led" edge="1" parent="1" source="esp32" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;exitX=1;exitY=0.875;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=9;" target="led">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_ble" edge="1" parent="1" source="esp32" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;exitX=0;exitY=0.85;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=9;" target="bt">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l_ble" connectable="0" parent="e_ble" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=9;labelBackgroundColor=#ffffff;" value="BLE MIDI" vertex="1">
+                    <mxGeometry relative="1" x="-0.2" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_bt_hub" edge="1" parent="1" source="bt" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.173;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=9;" target="hub">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l_bt_hub" connectable="0" parent="e_bt_hub" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=9;labelBackgroundColor=#ffffff;" value="USB" vertex="1">
+                    <mxGeometry relative="1" x="0.1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_kbd_hub" edge="1" parent="1" source="keyboard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=9;" target="hub">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l_kbd_hub" connectable="0" parent="e_kbd_hub" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=9;labelBackgroundColor=#ffffff;" value="USB" vertex="1">
+                    <mxGeometry relative="1" x="0.15" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_hub_pi" edge="1" parent="1" source="hub" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.15;entryY=1;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=9;" target="pi">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="127.5" y="926"/>
+                            <mxPoint x="127.5" y="900"/>
+                            <mxPoint x="230.5" y="900"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="l_hub_pi" connectable="0" parent="e_hub_pi" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=9;labelBackgroundColor=#ffffff;" value="USB" vertex="1">
+                    <mxGeometry relative="1" x="-0.2" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_i2s" edge="1" parent="1" source="pi" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;exitX=0.798;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=9;" target="maxamp">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l_i2s" connectable="0" parent="e_i2s" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=9;labelBackgroundColor=#ffffff;" value="I2С" vertex="1">
+                    <mxGeometry relative="1" x="-0.1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_spk" edge="1" parent="1" source="maxamp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=9;" target="speaker">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l_spk" connectable="0" parent="e_spk" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=9;labelBackgroundColor=#ffffff;" value="аналог" vertex="1">
+                    <mxGeometry relative="1" x="0.1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_service" edge="1" parent="1" source="svc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=9;" target="fluid">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_fluid_alsa" edge="1" parent="1" source="fluid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=8;" target="alsa">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="legend" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;fontColor=#666666;" value="— проводное соединение&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;- - - служебная зависимость / беспроводное соединение" vertex="1">
+                    <mxGeometry height="25" width="470" x="25" y="1040" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
