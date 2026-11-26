@@ -1,0 +1,3 @@
+[submodule "docs/report/bsuir_typst"]
+	path = docs/report/bsuir_typst
+	url = https://github.com/artemious3/bsuir_typst
