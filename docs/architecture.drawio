@@ -1,13 +1,13 @@
 <mxfile host="65bd71144e">
     <diagram id="m3OsBVBOihpkiBFt7Y9S" name="Page-1">
-        <mxGraphModel dx="1740" dy="1617" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+        <mxGraphModel dx="484" dy="1194" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
                 <mxCell id="uVCmAz590GF-OsVx3k6q-6" edge="1" parent="1" source="uVCmAz590GF-OsVx3k6q-3" style="edgeStyle=none;html=1;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="uVCmAz590GF-OsVx3k6q-1">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
-                <mxCell id="uVCmAz590GF-OsVx3k6q-7" connectable="0" parent="uVCmAz590GF-OsVx3k6q-6" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="I2C" vertex="1">
+                <mxCell id="uVCmAz590GF-OsVx3k6q-7" connectable="0" parent="uVCmAz590GF-OsVx3k6q-6" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="I2S" vertex="1">
                     <mxGeometry relative="1" x="0.0866" as="geometry">
                         <mxPoint as="offset"/>
                     </mxGeometry>
